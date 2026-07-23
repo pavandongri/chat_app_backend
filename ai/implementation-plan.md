@@ -51,4 +51,4 @@ messaging assumes auth + friends exist).
 - [x] 13 — Seen Status
 - [x] 14 — Edit Message
 - [x] 15 — Delete Message
-- [ ] 16 — Production Cleanup
+- [x] 16 — Production Cleanup

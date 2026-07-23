@@ -1,7 +1,7 @@
 import * as userRepository from "../../repositories/user.repository.js";
 import { AppError } from "../../utils/AppError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
-import { DEFAULT_AVATAR_URL } from "../../constants/avatar.js";
+import { withDefaultAvatar } from "../../constants/avatar.js";
 
 function shapeProfile(user) {
   return {
@@ -10,7 +10,7 @@ function shapeProfile(user) {
     name: user.name,
     gender: user.gender,
     email: user.email,
-    avatarUrl: user.avatarUrl || DEFAULT_AVATAR_URL,
+    avatarUrl: withDefaultAvatar(user.avatarUrl),
     isEmailVerified: user.isEmailVerified,
     lastSeen: user.lastSeen,
   };

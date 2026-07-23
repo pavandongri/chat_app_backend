@@ -10,8 +10,11 @@ import {
   resetPassword,
 } from "./auth.controller.js";
 import { authenticate } from "../../middleware/auth.js";
+import { authRateLimiter } from "../../middleware/rateLimiter.js";
 
 const router = Router();
+
+router.use(authRateLimiter);
 
 router.post("/signup", signup);
 router.post("/verify-email", verifyEmail);

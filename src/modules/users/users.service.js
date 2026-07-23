@@ -1,6 +1,6 @@
 import * as userRepository from "../../repositories/user.repository.js";
 import * as friendRequestRepository from "../../repositories/friendRequest.repository.js";
-import { DEFAULT_AVATAR_URL } from "../../constants/avatar.js";
+import { withDefaultAvatar } from "../../constants/avatar.js";
 import { isOnline } from "../../utils/presence.js";
 
 function shapeUser(user) {
@@ -8,7 +8,7 @@ function shapeUser(user) {
     id: user.id,
     username: user.username,
     name: user.name,
-    avatarUrl: user.avatarUrl || DEFAULT_AVATAR_URL,
+    avatarUrl: withDefaultAvatar(user.avatarUrl),
   };
 }
 

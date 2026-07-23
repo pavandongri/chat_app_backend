@@ -3,14 +3,14 @@ import * as userRepository from "../../repositories/user.repository.js";
 import { AppError } from "../../utils/AppError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { FRIEND_REQUEST_STATUS } from "../../constants/status.js";
-import { DEFAULT_AVATAR_URL } from "../../constants/avatar.js";
+import { withDefaultAvatar } from "../../constants/avatar.js";
 import { isOnline } from "../../utils/presence.js";
 
 function shapeFriend(user) {
   return {
     id: user.id,
     name: user.name,
-    avatarUrl: user.avatarUrl || DEFAULT_AVATAR_URL,
+    avatarUrl: withDefaultAvatar(user.avatarUrl),
     isOnline: isOnline(user.lastSeen),
   };
 }
@@ -23,7 +23,7 @@ function shapeRequest(request) {
       id: request.user.id,
       username: request.user.username,
       name: request.user.name,
-      avatarUrl: request.user.avatarUrl || DEFAULT_AVATAR_URL,
+      avatarUrl: withDefaultAvatar(request.user.avatarUrl),
     },
   };
 }
