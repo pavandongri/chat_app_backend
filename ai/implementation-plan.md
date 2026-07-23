@@ -42,8 +42,8 @@ messaging assumes auth + friends exist).
 - [x] 4 — Login & JWT
 - [x] 5 — Forgot Password
 - [x] 6 — Profile Module
-- [ ] 7 — Search Users
-- [ ] 8 — Friend Requests
+- [x] 7 — Search Users
+- [x] 8 — Friend Requests
 - [ ] 9 — Friend List
 - [ ] 10 — Online Status
 - [ ] 11 — Send Message
