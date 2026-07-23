@@ -1,0 +1,55 @@
+import { and, eq, ilike, notInArray } from "drizzle-orm";
+import { db } from "../config/db.js";
+import { users } from "../db/schema/index.js";
+import { AppError } from "../utils/AppError.js";
+import { HTTP_STATUS } from "../constants/httpStatus.js";
+
+export async function createUser({ username, name, gender, email, passwordHash }) {
+  try {
+    const [user] = await db
+      .insert(users)
+      .values({ username, name, gender, email, passwordHash })
+      .returning();
+    return user;
+  } catch (err) {
+    if (err.code === "23505") {
+      throw new AppError("Username or email already in use", HTTP_STATUS.CONFLICT);
+    }
+    throw err;
+  }
+}
+
+export async function findByEmail(email) {
+  const [user] = await db.select().from(users).where(eq(users.email, email));
+  return user ?? null;
+}
+
+export async function findByUsername(username) {
+  const [user] = await db.select().from(users).where(eq(users.username, username));
+  return user ?? null;
+}
+
+export async function findById(id) {
+  const [user] = await db.select().from(users).where(eq(users.id, id));
+  return user ?? null;
+}
+
+export async function markEmailVerified(userId) {
+  await db.update(users).set({ isEmailVerified: true }).where(eq(users.id, userId));
+}
+
+export async function updatePassword(userId, passwordHash) {
+  await db.update(users).set({ passwordHash }).where(eq(users.id, userId));
+}
+
+export async function updateProfile(userId, fields) {
+  const [user] = await db.update(users).set(fields).where(eq(users.id, userId)).returning();
+  return user;
+}
+
+export async function searchByName(currentUserId, excludeIds, name) {
+  return db
+    .select({ id: users.id, username: users.username, name: users.name, avatarUrl: users.avatarUrl })
+    .from(users)
+    .where(and(ilike(users.name, `%${name}%`), notInArray(users.id, [currentUserId, ...excludeIds])));
+}
