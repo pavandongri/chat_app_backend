@@ -41,6 +41,11 @@ export async function findActiveBetween(userIdA, userIdB) {
   return request ?? null;
 }
 
+export async function areFriends(userIdA, userIdB) {
+  const request = await findActiveBetween(userIdA, userIdB);
+  return request?.status === FRIEND_REQUEST_STATUS.ACCEPTED;
+}
+
 export async function createRequest({ senderId, receiverId }) {
   try {
     const [request] = await db.insert(friendRequests).values({ senderId, receiverId }).returning();
@@ -61,6 +66,20 @@ export async function findById(id) {
 export async function updateStatus(id, status) {
   const [request] = await db.update(friendRequests).set({ status }).where(eq(friendRequests.id, id)).returning();
   return request ?? null;
+}
+
+export async function findAcceptedFriendIds(userId) {
+  const rows = await db
+    .select({ senderId: friendRequests.senderId, receiverId: friendRequests.receiverId })
+    .from(friendRequests)
+    .where(
+      and(
+        eq(friendRequests.status, FRIEND_REQUEST_STATUS.ACCEPTED),
+        or(eq(friendRequests.senderId, userId), eq(friendRequests.receiverId, userId))
+      )
+    );
+
+  return rows.map((row) => (row.senderId === userId ? row.receiverId : row.senderId));
 }
 
 export async function findIncomingPending(userId) {

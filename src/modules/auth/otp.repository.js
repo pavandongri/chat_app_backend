@@ -3,10 +3,7 @@ import { db } from "../../config/db.js";
 import { otpVerifications } from "../../db/schema/index.js";
 
 export async function createOtp({ userId, otpHash, purpose, expiresAt }) {
-  const [otp] = await db
-    .insert(otpVerifications)
-    .values({ userId, otpHash, purpose, expiresAt })
-    .returning();
+  const [otp] = await db.insert(otpVerifications).values({ userId, otpHash, purpose, expiresAt }).returning();
   return otp;
 }
 

@@ -1,4 +1,4 @@
-import { and, eq, ilike, notInArray } from "drizzle-orm";
+import { and, eq, ilike, inArray, notInArray } from "drizzle-orm";
 import { db } from "../config/db.js";
 import { users } from "../db/schema/index.js";
 import { AppError } from "../utils/AppError.js";
@@ -6,10 +6,7 @@ import { HTTP_STATUS } from "../constants/httpStatus.js";
 
 export async function createUser({ username, name, gender, email, passwordHash }) {
   try {
-    const [user] = await db
-      .insert(users)
-      .values({ username, name, gender, email, passwordHash })
-      .returning();
+    const [user] = await db.insert(users).values({ username, name, gender, email, passwordHash }).returning();
     return user;
   } catch (err) {
     if (err.code === "23505") {
@@ -45,6 +42,16 @@ export async function updatePassword(userId, passwordHash) {
 export async function updateProfile(userId, fields) {
   const [user] = await db.update(users).set(fields).where(eq(users.id, userId)).returning();
   return user;
+}
+
+export async function updateLastSeen(userId) {
+  const [user] = await db.update(users).set({ lastSeen: new Date() }).where(eq(users.id, userId)).returning();
+  return user ?? null;
+}
+
+export async function findByIds(ids) {
+  if (ids.length === 0) return [];
+  return db.select().from(users).where(inArray(users.id, ids));
 }
 
 export async function searchByName(currentUserId, excludeIds, name) {

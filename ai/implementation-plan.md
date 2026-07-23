@@ -44,11 +44,11 @@ messaging assumes auth + friends exist).
 - [x] 6 — Profile Module
 - [x] 7 — Search Users
 - [x] 8 — Friend Requests
-- [ ] 9 — Friend List
-- [ ] 10 — Online Status
-- [ ] 11 — Send Message
-- [ ] 12 — Fetch Messages
-- [ ] 13 — Seen Status
-- [ ] 14 — Edit Message
-- [ ] 15 — Delete Message
+- [x] 9 — Friend List
+- [x] 10 — Online Status
+- [x] 11 — Send Message
+- [x] 12 — Fetch Messages
+- [x] 13 — Seen Status
+- [x] 14 — Edit Message
+- [x] 15 — Delete Message
 - [ ] 16 — Production Cleanup

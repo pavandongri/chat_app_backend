@@ -15,3 +15,8 @@ export const searchUsers = asyncHandler(async (req, res) => {
   const users = await usersService.searchUsers(req.user.id, name.trim());
   success(res, users, "Users fetched successfully");
 });
+
+export const heartbeat = asyncHandler(async (req, res) => {
+  const result = await usersService.heartbeat(req.user.id);
+  success(res, result, "Heartbeat recorded");
+});

@@ -4,6 +4,16 @@ import { AppError } from "../../utils/AppError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { FRIEND_REQUEST_STATUS } from "../../constants/status.js";
 import { DEFAULT_AVATAR_URL } from "../../constants/avatar.js";
+import { isOnline } from "../../utils/presence.js";
+
+function shapeFriend(user) {
+  return {
+    id: user.id,
+    name: user.name,
+    avatarUrl: user.avatarUrl || DEFAULT_AVATAR_URL,
+    isOnline: isOnline(user.lastSeen),
+  };
+}
 
 function shapeRequest(request) {
   return {
@@ -52,6 +62,14 @@ export async function sendRequest(senderId, receiverId) {
   }
 
   return friendRequestRepository.createRequest({ senderId, receiverId });
+}
+
+export async function getFriends(userId) {
+  const friendIds = await friendRequestRepository.findAcceptedFriendIds(userId);
+  if (friendIds.length === 0) return [];
+
+  const friends = await userRepository.findByIds(friendIds);
+  return friends.map(shapeFriend);
 }
 
 export async function getRequests(userId) {

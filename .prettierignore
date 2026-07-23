@@ -1,0 +1,9 @@
+node_modules/
+src/db/migrations/
+package-lock.json
+
+# Hand-authored docs/specs — not reformatted by tooling
+ai/
+docs/
+CLAUDE.md
+README.md

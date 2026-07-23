@@ -10,10 +10,15 @@ if (!rawName) {
   process.exit(1);
 }
 
-const name = rawName.toLowerCase().replace(/\s+/g, "_").replace(/[^a-z0-9_]/g, "");
+const name = rawName
+  .toLowerCase()
+  .replace(/\s+/g, "_")
+  .replace(/[^a-z0-9_]/g, "");
 
 if (!name) {
-  console.error(`"${rawName}" has no valid characters for a migration name (use letters, numbers, spaces, underscores).`);
+  console.error(
+    `"${rawName}" has no valid characters for a migration name (use letters, numbers, spaces, underscores).`
+  );
   process.exit(1);
 }
 

@@ -1,5 +1,6 @@
 import { Router } from "express";
 import {
+  getFriends,
   sendRequest,
   getRequests,
   acceptRequest,
@@ -12,6 +13,7 @@ const router = Router();
 
 router.use(authenticate);
 
+router.get("/", getFriends);
 router.post("/request", sendRequest);
 router.get("/requests", getRequests);
 router.post("/accept", acceptRequest);

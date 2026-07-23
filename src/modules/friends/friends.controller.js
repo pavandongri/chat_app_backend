@@ -13,6 +13,11 @@ function requireRequestId(body) {
   return requestId;
 }
 
+export const getFriends = asyncHandler(async (req, res) => {
+  const friends = await friendsService.getFriends(req.user.id);
+  success(res, friends, "Friends fetched successfully");
+});
+
 export const sendRequest = asyncHandler(async (req, res) => {
   const { receiverId } = req.body;
   if (!isNonEmptyString(receiverId)) {
