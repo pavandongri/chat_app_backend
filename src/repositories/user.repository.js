@@ -55,8 +55,14 @@ export async function findByIds(ids) {
 }
 
 export async function searchByName(currentUserId, excludeIds, name) {
+  const conditions = [notInArray(users.id, [currentUserId, ...excludeIds])];
+  if (name) {
+    conditions.push(ilike(users.name, `%${name}%`));
+  }
+
   return db
     .select({ id: users.id, username: users.username, name: users.name, avatarUrl: users.avatarUrl })
     .from(users)
-    .where(and(ilike(users.name, `%${name}%`), notInArray(users.id, [currentUserId, ...excludeIds])));
+    .where(and(...conditions))
+    .limit(10);
 }

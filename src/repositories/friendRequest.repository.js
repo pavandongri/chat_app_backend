@@ -9,21 +9,6 @@ import { HTTP_STATUS } from "../constants/httpStatus.js";
 const sender = alias(users, "sender");
 const receiver = alias(users, "receiver");
 
-export async function findConnectedUserIds(userId) {
-  const rows = await db
-    .select({ senderId: friendRequests.senderId, receiverId: friendRequests.receiverId })
-    .from(friendRequests)
-    .where(
-      or(
-        and(eq(friendRequests.senderId, userId), eq(friendRequests.status, FRIEND_REQUEST_STATUS.ACCEPTED)),
-        and(eq(friendRequests.receiverId, userId), eq(friendRequests.status, FRIEND_REQUEST_STATUS.ACCEPTED)),
-        and(eq(friendRequests.senderId, userId), eq(friendRequests.status, FRIEND_REQUEST_STATUS.PENDING))
-      )
-    );
-
-  return rows.map((row) => (row.senderId === userId ? row.receiverId : row.senderId));
-}
-
 export async function findActiveBetween(userIdA, userIdB) {
   const [request] = await db
     .select()
