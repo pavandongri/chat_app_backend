@@ -22,6 +22,7 @@ messaging assumes auth + friends exist).
 | 14 | Edit Message | [014-edit-message.md](stories/014-edit-message.md) | 11 |
 | 15 | Delete Message | [015-delete-message.md](stories/015-delete-message.md) | 11 |
 | 16 | Production Cleanup | [016-production-cleanup.md](stories/016-production-cleanup.md) | all |
+| 17 | Conversations List (Unread Count) | [017-conversations-unread-count.md](stories/017-conversations-unread-count.md) | 12, 13 |
 
 ## Workflow
 
@@ -52,3 +53,4 @@ messaging assumes auth + friends exist).
 - [x] 14 — Edit Message
 - [x] 15 — Delete Message
 - [x] 16 — Production Cleanup
+- [x] 17 — Conversations List (Unread Count)

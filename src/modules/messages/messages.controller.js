@@ -19,10 +19,15 @@ export const sendMessage = asyncHandler(async (req, res) => {
   success(res, created, "Message sent successfully", HTTP_STATUS.CREATED);
 });
 
+export const getConversations = asyncHandler(async (req, res) => {
+  const conversations = await messagesService.getConversations(req.user.id);
+  success(res, conversations, "Conversations fetched successfully");
+});
+
 export const getConversation = asyncHandler(async (req, res) => {
   const { friendId } = req.params;
   const page = req.query.page ? Number(req.query.page) : 1;
-  const limit = req.query.limit ? Number(req.query.limit) : 20;
+  const limit = req.query.limit ? Number(req.query.limit) : 50;
 
   if (!Number.isInteger(page) || page < 1) {
     throw new AppError("page must be a positive integer", HTTP_STATUS.BAD_REQUEST);

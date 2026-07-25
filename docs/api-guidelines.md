@@ -65,7 +65,7 @@ List endpoints that can grow unbounded (e.g. `GET /api/messages/:friendId`)
 use query params:
 
 ```
-?page=1&limit=20
+?page=1&limit=50
 ```
 
 Response `data` includes:
@@ -74,7 +74,7 @@ Response `data` includes:
 {
   "items": [],
   "page": 1,
-  "limit": 20,
+  "limit": 50,
   "total": 0
 }
 ```

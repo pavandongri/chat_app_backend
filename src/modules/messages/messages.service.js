@@ -29,6 +29,10 @@ export async function getConversation(userId, friendId, { page, limit }) {
   return { items, page, limit, total };
 }
 
+export async function getConversations(userId) {
+  return messageRepository.findConversationsForUser(userId);
+}
+
 export async function editMessage(userId, messageId, newMessage) {
   const message = await messageRepository.findById(messageId);
   if (!message) {
