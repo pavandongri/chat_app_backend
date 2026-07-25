@@ -34,3 +34,13 @@ export const updateProfile = asyncHandler(async (req, res) => {
 
   success(res, profile, "Profile updated successfully");
 });
+
+export const uploadAvatar = asyncHandler(async (req, res) => {
+  if (!req.file) {
+    throw new AppError("avatar file is required", HTTP_STATUS.BAD_REQUEST);
+  }
+
+  const profile = await profileService.uploadAvatar(req.user.id, req.file);
+
+  success(res, profile, "Avatar updated successfully");
+});

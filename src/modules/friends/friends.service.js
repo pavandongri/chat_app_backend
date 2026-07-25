@@ -3,19 +3,20 @@ import * as userRepository from "../../repositories/user.repository.js";
 import { AppError } from "../../utils/AppError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { FRIEND_REQUEST_STATUS } from "../../constants/status.js";
-import { withDefaultAvatar } from "../../constants/avatar.js";
+import { resolveAvatarUrl } from "../../utils/avatarUrl.js";
 import { isOnline } from "../../utils/presence.js";
 
-function shapeFriend(user) {
+async function shapeFriend(user) {
   return {
     id: user.id,
     name: user.name,
-    avatarUrl: withDefaultAvatar(user.avatarUrl),
+    avatarUrl: await resolveAvatarUrl(user.avatarUrl),
     isOnline: isOnline(user.lastSeen),
+    lastSeen: user.lastSeen,
   };
 }
 
-function shapeRequest(request) {
+async function shapeRequest(request) {
   return {
     id: request.id,
     createdAt: request.createdAt,
@@ -23,7 +24,7 @@ function shapeRequest(request) {
       id: request.user.id,
       username: request.user.username,
       name: request.user.name,
-      avatarUrl: withDefaultAvatar(request.user.avatarUrl),
+      avatarUrl: await resolveAvatarUrl(request.user.avatarUrl),
     },
   };
 }
@@ -69,7 +70,7 @@ export async function getFriends(userId) {
   if (friendIds.length === 0) return [];
 
   const friends = await userRepository.findByIds(friendIds);
-  return friends.map(shapeFriend);
+  return Promise.all(friends.map(shapeFriend));
 }
 
 export async function getRequests(userId) {
@@ -78,10 +79,12 @@ export async function getRequests(userId) {
     friendRequestRepository.findOutgoingPending(userId),
   ]);
 
-  return {
-    incoming: incoming.map(shapeRequest),
-    outgoing: outgoing.map(shapeRequest),
-  };
+  const [shapedIncoming, shapedOutgoing] = await Promise.all([
+    Promise.all(incoming.map(shapeRequest)),
+    Promise.all(outgoing.map(shapeRequest)),
+  ]);
+
+  return { incoming: shapedIncoming, outgoing: shapedOutgoing };
 }
 
 export async function acceptRequest(userId, requestId) {
