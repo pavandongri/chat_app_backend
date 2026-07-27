@@ -1,5 +1,5 @@
 // import { resend } from "../config/resend.js";
-import { gmailTransporter } from "../config/gmail.js";
+import { createGmailTransporter } from "../config/gmail.js";
 import { config } from "../config/index.js";
 import { logger } from "./logger.js";
 
@@ -18,6 +18,7 @@ export async function sendEmail({ to, subject, html }) {
   logger.info(`Sending email: subject="${subject}"`);
 
   try {
+    const gmailTransporter = await createGmailTransporter();
     await gmailTransporter.sendMail({
       from: config.gmail.fromEmail,
       to,

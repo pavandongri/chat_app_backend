@@ -1,13 +1,29 @@
+import dns from "node:dns/promises";
 import nodemailer from "nodemailer";
 import { config } from "./index.js";
 
-export const gmailTransporter = nodemailer.createTransport({
-  service: "gmail",
-  auth: {
-    user: config.gmail.user,
-    pass: config.gmail.appPassword,
-  },
-  // Force IPv4: some production hosts have no outbound IPv6 route, which
-  // causes ENETUNREACH when smtp.gmail.com resolves to an AAAA record.
-  family: 4,
-});
+const SMTP_HOST = "smtp.gmail.com";
+const SMTP_PORT = 465;
+
+// nodemailer's own DNS resolution (as of v9.x) resolves both A and AAAA
+// records for the host and picks one at random, which fails with
+// ENETUNREACH on hosts (e.g. Render) that have no real outbound IPv6 route.
+// Resolving the IPv4 address ourselves and passing it as a literal IP
+// bypasses that logic entirely, while `tls.servername` keeps certificate
+// validation pointed at the real hostname.
+export async function createGmailTransporter() {
+  const [ipv4Address] = await dns.resolve4(SMTP_HOST);
+
+  return nodemailer.createTransport({
+    host: ipv4Address,
+    port: SMTP_PORT,
+    secure: true,
+    auth: {
+      user: config.gmail.user,
+      pass: config.gmail.appPassword,
+    },
+    tls: {
+      servername: SMTP_HOST,
+    },
+  });
+}
