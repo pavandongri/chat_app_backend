@@ -1,5 +1,6 @@
 // import { resend } from "../config/resend.js";
-import { createGmailTransporter } from "../config/gmail.js";
+// import { createGmailTransporter } from "../config/gmail.js";
+import { createBrevoTransporter } from "../config/brevo.js";
 import { config } from "../config/index.js";
 import { logger } from "./logger.js";
 
@@ -15,12 +16,20 @@ export async function sendEmail({ to, subject, html }) {
   //   throw new Error(`Failed to send email: ${error.message}`);
   // }
 
+  // const gmailTransporter = await createGmailTransporter();
+  // await gmailTransporter.sendMail({
+  //   from: config.gmail.fromEmail,
+  //   to,
+  //   subject,
+  //   html,
+  // });
+
   logger.info(`Sending email: subject="${subject}"`);
 
   try {
-    const gmailTransporter = await createGmailTransporter();
-    await gmailTransporter.sendMail({
-      from: config.gmail.fromEmail,
+    const transporter = createBrevoTransporter();
+    await transporter.sendMail({
+      from: config.brevo.fromEmail,
       to,
       subject,
       html,
