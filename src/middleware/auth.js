@@ -1,5 +1,4 @@
-import jwt from "jsonwebtoken";
-import { config } from "../config/index.js";
+import { verifyAccessToken } from "../utils/jwt.js";
 import { AppError } from "../utils/AppError.js";
 import { HTTP_STATUS } from "../constants/httpStatus.js";
 
@@ -12,8 +11,7 @@ export function authenticate(req, res, next) {
   const token = header.slice("Bearer ".length);
 
   try {
-    const payload = jwt.verify(token, config.jwt.secret);
-    req.user = { id: payload.sub, email: payload.email, username: payload.username };
+    req.user = verifyAccessToken(token);
     next();
   } catch {
     throw new AppError("Invalid or expired token", HTTP_STATUS.UNAUTHORIZED);

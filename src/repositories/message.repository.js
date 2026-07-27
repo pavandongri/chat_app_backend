@@ -29,8 +29,9 @@ export async function deleteMessage(id) {
   await db.delete(messages).where(eq(messages.id, id));
 }
 
+/** Returns true if this call actually flipped at least one row to SEEN. */
 export async function markSeen(receiverId, senderId) {
-  await db
+  const updated = await db
     .update(messages)
     .set({ status: MESSAGE_STATUS.SEEN })
     .where(
@@ -39,7 +40,10 @@ export async function markSeen(receiverId, senderId) {
         eq(messages.senderId, senderId),
         inArray(messages.status, [MESSAGE_STATUS.SENT, MESSAGE_STATUS.DELIVERED])
       )
-    );
+    )
+    .returning({ id: messages.id });
+
+  return updated.length > 0;
 }
 
 export async function findConversation(userIdA, userIdB, { limit, offset }) {

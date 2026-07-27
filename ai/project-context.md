@@ -8,7 +8,15 @@ work on this backend. Read this first, then the relevant story in
 
 The backend for a production-grade 1:1 chat application. Phase 1 (this
 roadmap) covers auth, friends, and text messaging with **manual refresh** —
-no WebSockets, no real-time push.
+no WebSockets, no real-time push. Phase 1 is complete (Stories 1–17).
+
+Phase 2 (Story 18) adds a WebSocket layer alongside the REST API — see
+[completed/018-realtime-websockets.md](completed/018-realtime-websockets.md)
+(moves to `completed/` once shipped). It is strictly additive: every REST
+endpoint, response shape, and Phase 1 domain rule below is unchanged. It
+supersedes only the two lines that said there'd never be real-time push —
+the online-status rule and the "What NOT to Build" WebSockets line, both
+marked inline below.
 
 ## Tech Stack
 
@@ -36,9 +44,14 @@ Route → Controller (validate + shape response) → Service (business rules)
   `ACCEPTED` friend_request exists between them, in either direction).
 - Friend requests move through `PENDING → ACCEPTED | REJECTED | CANCELLED`.
 - Messages move through `SENT → DELIVERED → SEEN`.
-- Online status is derived, not pushed: a user is "online" if
-  `last_seen` is within the last 60 seconds. The client hits a heartbeat
-  endpoint periodically to refresh `last_seen`.
+- Online status is derived from `last_seen` (within the last 60 seconds)
+  for any REST caller (`GET /friends`, `GET /profile`, etc.) — that
+  contract is unchanged. As of Phase 2 (Story 18), a connected WebSocket
+  is an *additional*, instant source of truth: connecting/disconnecting a
+  socket updates `last_seen` immediately and pushes a `presence:update`
+  event to that user's friends, on top of the REST heartbeat mechanism
+  (which still exists as the fallback for clients that never open a
+  socket).
 - Messages are hard-deleted (no history/soft-delete) and edits overwrite
   the message in place, stamping `edited_at` — no edit history is kept.
 
@@ -56,7 +69,8 @@ Route → Controller (validate + shape response) → Service (business rules)
 
 ## What NOT to Build (Phase 1)
 
-- WebSockets or any real-time transport
+- WebSockets or any real-time transport — superseded by Phase 2
+  (Story 18); everything else in this list still holds
 - Group chats
 - Media/file messages (text only)
 - Push notifications

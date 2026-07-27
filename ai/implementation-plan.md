@@ -24,6 +24,16 @@ messaging assumes auth + friends exist).
 | 16 | Production Cleanup | [016-production-cleanup.md](stories/016-production-cleanup.md) | all |
 | 17 | Conversations List (Unread Count) | [017-conversations-unread-count.md](stories/017-conversations-unread-count.md) | 12, 13 |
 
+## Implementation Plan — Phase 2 (Real-Time)
+
+Phase 1 is complete. Phase 2 adds a WebSocket layer alongside the REST API
+— see [project-context.md](project-context.md) for how this changes (and
+doesn't change) the domain rules.
+
+| #  | Story | File | Depends On |
+| -- | ----- | ---- | ---------- |
+| 18 | Real-Time Transport (WebSockets) | [018-realtime-websockets.md](completed/018-realtime-websockets.md) | 10, 11, 12, 13, 14, 15 |
+
 ## Workflow
 
 1. Pick the next unstarted story (top to bottom, respecting dependencies).
@@ -54,3 +64,7 @@ messaging assumes auth + friends exist).
 - [x] 15 — Delete Message
 - [x] 16 — Production Cleanup
 - [x] 17 — Conversations List (Unread Count)
+
+### Phase 2 (Real-Time)
+
+- [x] 18 — Real-Time Transport (WebSockets)

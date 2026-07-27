@@ -1,5 +1,6 @@
 import * as messageRepository from "../../repositories/message.repository.js";
 import * as friendRequestRepository from "../../repositories/friendRequest.repository.js";
+import { sendToUser } from "../../realtime/broadcast.js";
 import { AppError } from "../../utils/AppError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 
@@ -9,7 +10,9 @@ export async function sendMessage(senderId, receiverId, message) {
     throw new AppError("You can only message your friends", HTTP_STATUS.FORBIDDEN);
   }
 
-  return messageRepository.createMessage({ senderId, receiverId, message });
+  const created = await messageRepository.createMessage({ senderId, receiverId, message });
+  sendToUser(receiverId, { type: "message:new", data: created });
+  return created;
 }
 
 export async function getConversation(userId, friendId, { page, limit }) {
@@ -18,7 +21,10 @@ export async function getConversation(userId, friendId, { page, limit }) {
     throw new AppError("You can only view conversations with your friends", HTTP_STATUS.FORBIDDEN);
   }
 
-  await messageRepository.markSeen(userId, friendId);
+  const didMarkSeen = await messageRepository.markSeen(userId, friendId);
+  if (didMarkSeen) {
+    sendToUser(friendId, { type: "message:seen", data: { seenBy: userId } });
+  }
 
   const offset = (page - 1) * limit;
   const [items, total] = await Promise.all([
@@ -42,7 +48,9 @@ export async function editMessage(userId, messageId, newMessage) {
     throw new AppError("You can only edit your own messages", HTTP_STATUS.FORBIDDEN);
   }
 
-  return messageRepository.updateMessage(messageId, newMessage);
+  const updated = await messageRepository.updateMessage(messageId, newMessage);
+  sendToUser(message.receiverId, { type: "message:edited", data: updated });
+  return updated;
 }
 
 export async function deleteMessage(userId, messageId) {
@@ -55,4 +63,8 @@ export async function deleteMessage(userId, messageId) {
   }
 
   await messageRepository.deleteMessage(messageId);
+  sendToUser(message.receiverId, {
+    type: "message:deleted",
+    data: { id: message.id, senderId: message.senderId, receiverId: message.receiverId },
+  });
 }
