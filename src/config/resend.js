@@ -1,4 +1,4 @@
-import { Resend } from "resend";
-import { config } from "./index.js";
+// import { Resend } from "resend";
+// import { config } from "./index.js";
 
-export const resend = new Resend(config.resend.apiKey);
+// export const resend = new Resend(config.resend.apiKey);

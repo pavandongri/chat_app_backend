@@ -16,9 +16,14 @@ export const config = {
     secret: required("JWT_SECRET"),
     expiresIn: process.env.JWT_EXPIRES_IN || "7d",
   },
-  resend: {
-    apiKey: process.env.RESEND_API_KEY,
-    fromEmail: process.env.RESEND_FROM_EMAIL || "Chat App <onboarding@resend.dev>",
+  // resend: {
+  //   apiKey: process.env.RESEND_API_KEY,
+  //   fromEmail: process.env.RESEND_FROM_EMAIL || "Chat App <onboarding@resend.dev>",
+  // },
+  gmail: {
+    user: required("GMAIL_USER"),
+    appPassword: required("GMAIL_APP_PASSWORD"),
+    fromEmail: process.env.GMAIL_FROM_EMAIL || `Chat App <${process.env.GMAIL_USER}>`,
   },
   s3: {
     region: process.env.AWS_REGION,
