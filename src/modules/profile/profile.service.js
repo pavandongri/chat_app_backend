@@ -6,6 +6,7 @@ import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { resolveAvatarUrl } from "../../utils/avatarUrl.js";
 import { s3Client } from "../../config/s3.js";
 import { config } from "../../config/index.js";
+import { logger } from "../../utils/logger.js";
 
 const MAX_AVATAR_SIZE = 2 * 1024 * 1024; // 2 MB
 
@@ -40,6 +41,7 @@ export async function updateProfile(userId, { name, gender, avatarUrl }) {
   if (!user) {
     throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
   }
+  logger.info(`Profile updated: userId=${userId}`);
   return shapeProfile(user);
 }
 
@@ -64,6 +66,7 @@ export async function uploadAvatar(userId, file) {
   const extension = mimetype.split("/")[1];
   const key = `chat-app/avatars/${userId}-${randomUUID()}.${extension}`;
 
+  logger.info(`Uploading avatar: userId=${userId}`);
   await s3Client.send(
     new PutObjectCommand({
       Bucket: config.s3.bucket,
@@ -72,6 +75,7 @@ export async function uploadAvatar(userId, file) {
       ContentType: mimetype,
     }),
   );
+  logger.info(`Avatar uploaded: userId=${userId}`);
 
   const user = await userRepository.updateProfile(userId, { avatarUrl: key });
 

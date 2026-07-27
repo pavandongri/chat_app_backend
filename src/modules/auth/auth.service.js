@@ -5,6 +5,7 @@ import { generateOtp } from "../../utils/otp.js";
 import { sendEmail } from "../../utils/mailer.js";
 import { signAccessToken } from "../../utils/jwt.js";
 import { AppError } from "../../utils/AppError.js";
+import { logger } from "../../utils/logger.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { OTP_PURPOSE } from "../../constants/status.js";
 import { OTP_EXPIRY_MINUTES, OTP_RESEND_COOLDOWN_SECONDS } from "../../constants/otp.js";
@@ -43,7 +44,7 @@ async function issueOtp(user, purpose) {
       html: `<p>Your ${label} is <strong>${otp}</strong>. It expires in ${OTP_EXPIRY_MINUTES} minutes.</p>`,
     });
   } catch (err) {
-    console.error(`Failed to send OTP email to ${user.email}:`, err.message);
+    logger.error(`Failed to send OTP email (userId=${user.id}, purpose=${purpose}): ${err.message}`);
   }
 }
 
@@ -71,6 +72,7 @@ export async function signup({ username, name, gender, email, password }) {
 
   const passwordHash = await hashValue(password);
   const user = await userRepository.createUser({ username, name, gender, email, passwordHash });
+  logger.info(`User created: userId=${user.id}`);
 
   await issueOtp(user, OTP_PURPOSE.EMAIL_VERIFICATION);
 
@@ -90,6 +92,7 @@ export async function verifyEmail({ email, otp }) {
 
   await otpRepository.markConsumed(record.id);
   await userRepository.markEmailVerified(user.id);
+  logger.info(`Email verified: userId=${user.id}`);
 }
 
 export async function resendOtp({ email }) {
@@ -103,6 +106,7 @@ export async function resendOtp({ email }) {
 
   await assertCanIssueOtp(user.id, OTP_PURPOSE.EMAIL_VERIFICATION);
   await issueOtp(user, OTP_PURPOSE.EMAIL_VERIFICATION);
+  logger.info(`OTP resent: userId=${user.id}`);
 }
 
 export async function login({ email, password }) {
@@ -118,6 +122,7 @@ export async function login({ email, password }) {
   }
 
   const token = signAccessToken(user);
+  logger.info(`User logged in: userId=${user.id}`);
 
   return {
     token,
@@ -133,6 +138,7 @@ export async function forgotPassword({ email }) {
 
   await assertCanIssueOtp(user.id, OTP_PURPOSE.PASSWORD_RESET);
   await issueOtp(user, OTP_PURPOSE.PASSWORD_RESET);
+  logger.info(`Password reset requested: userId=${user.id}`);
 }
 
 export async function verifyResetOtp({ email, otp }) {
@@ -155,4 +161,5 @@ export async function resetPassword({ email, otp, newPassword }) {
   const passwordHash = await hashValue(newPassword);
   await userRepository.updatePassword(user.id, passwordHash);
   await otpRepository.markConsumed(record.id);
+  logger.info(`Password reset completed: userId=${user.id}`);
 }

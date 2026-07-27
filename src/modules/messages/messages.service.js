@@ -3,6 +3,7 @@ import * as friendRequestRepository from "../../repositories/friendRequest.repos
 import { sendToUser } from "../../realtime/broadcast.js";
 import { AppError } from "../../utils/AppError.js";
 import { HTTP_STATUS } from "../../constants/httpStatus.js";
+import { logger } from "../../utils/logger.js";
 
 export async function sendMessage(senderId, receiverId, message) {
   const areFriends = await friendRequestRepository.areFriends(senderId, receiverId);
@@ -10,8 +11,10 @@ export async function sendMessage(senderId, receiverId, message) {
     throw new AppError("You can only message your friends", HTTP_STATUS.FORBIDDEN);
   }
 
+  logger.info(`Sending message: senderId=${senderId}, receiverId=${receiverId}`);
   const created = await messageRepository.createMessage({ senderId, receiverId, message });
   sendToUser(receiverId, { type: "message:new", data: created });
+  logger.info(`Message sent: messageId=${created.id}`);
   return created;
 }
 
@@ -50,6 +53,7 @@ export async function editMessage(userId, messageId, newMessage) {
 
   const updated = await messageRepository.updateMessage(messageId, newMessage);
   sendToUser(message.receiverId, { type: "message:edited", data: updated });
+  logger.info(`Message edited: messageId=${messageId}`);
   return updated;
 }
 
@@ -67,4 +71,5 @@ export async function deleteMessage(userId, messageId) {
     type: "message:deleted",
     data: { id: message.id, senderId: message.senderId, receiverId: message.receiverId },
   });
+  logger.info(`Message deleted: messageId=${messageId}`);
 }

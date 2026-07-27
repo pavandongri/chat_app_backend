@@ -5,6 +5,7 @@ import { HTTP_STATUS } from "../../constants/httpStatus.js";
 import { FRIEND_REQUEST_STATUS } from "../../constants/status.js";
 import { resolveAvatarUrl } from "../../utils/avatarUrl.js";
 import { isOnline } from "../../utils/presence.js";
+import { logger } from "../../utils/logger.js";
 
 async function shapeFriend(user) {
   return {
@@ -62,7 +63,9 @@ export async function sendRequest(senderId, receiverId) {
     throw new AppError(message, HTTP_STATUS.CONFLICT);
   }
 
-  return friendRequestRepository.createRequest({ senderId, receiverId });
+  const request = await friendRequestRepository.createRequest({ senderId, receiverId });
+  logger.info(`Friend request sent: senderId=${senderId}, receiverId=${receiverId}`);
+  return request;
 }
 
 export async function getFriends(userId) {
@@ -89,15 +92,21 @@ export async function getRequests(userId) {
 
 export async function acceptRequest(userId, requestId) {
   await getOwnedPendingRequest(requestId, userId, "receiverId");
-  return friendRequestRepository.updateStatus(requestId, FRIEND_REQUEST_STATUS.ACCEPTED);
+  const updated = await friendRequestRepository.updateStatus(requestId, FRIEND_REQUEST_STATUS.ACCEPTED);
+  logger.info(`Friend request accepted: requestId=${requestId}, userId=${userId}`);
+  return updated;
 }
 
 export async function rejectRequest(userId, requestId) {
   await getOwnedPendingRequest(requestId, userId, "receiverId");
-  return friendRequestRepository.updateStatus(requestId, FRIEND_REQUEST_STATUS.REJECTED);
+  const updated = await friendRequestRepository.updateStatus(requestId, FRIEND_REQUEST_STATUS.REJECTED);
+  logger.info(`Friend request rejected: requestId=${requestId}, userId=${userId}`);
+  return updated;
 }
 
 export async function cancelRequest(userId, requestId) {
   await getOwnedPendingRequest(requestId, userId, "senderId");
-  return friendRequestRepository.updateStatus(requestId, FRIEND_REQUEST_STATUS.CANCELLED);
+  const updated = await friendRequestRepository.updateStatus(requestId, FRIEND_REQUEST_STATUS.CANCELLED);
+  logger.info(`Friend request cancelled: requestId=${requestId}, userId=${userId}`);
+  return updated;
 }
