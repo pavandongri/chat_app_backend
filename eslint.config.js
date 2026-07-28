@@ -11,6 +11,8 @@ export default [
       globals: {
         process: "readonly",
         console: "readonly",
+        setInterval: "readonly",
+        clearInterval: "readonly",
       },
     },
     rules: {

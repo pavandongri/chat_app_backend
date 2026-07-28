@@ -5,9 +5,17 @@ import * as userRepository from "../repositories/user.repository.js";
 import * as friendRequestRepository from "../repositories/friendRequest.repository.js";
 import { addConnection, removeConnection } from "./connectionRegistry.js";
 import { sendToUser, broadcastPresence } from "./broadcast.js";
+import { logger } from "../utils/logger.js";
 
 const WS_PATH = "/ws";
 const UNAUTHORIZED_CLOSE_CODE = 1008;
+// A killed/backgrounded client's TCP socket often never sends a close frame
+// (the OS silently drops it), so `isConnected()` would otherwise stay true
+// forever and permanently suppress push notifications for that user. Ping
+// every open socket on this interval and terminate any that didn't pong
+// since the last sweep — `terminate()` fires the normal "close" handler
+// below, which is what actually clears the registry.
+const HEARTBEAT_INTERVAL_MS = 30_000;
 
 function extractToken(requestUrl) {
   const url = new URL(requestUrl, "http://localhost");
@@ -49,10 +57,17 @@ export function attachSocketServer(server) {
     }
 
     const userId = user.id;
+    ws.userId = userId;
+    ws.isAlive = true;
     addConnection(userId, ws);
+    logger.info(`WebSocket connected: userId=${userId}, totalSockets=${wss.clients.size}`);
 
     const connected = await userRepository.updateLastSeen(userId);
     await broadcastPresence(userId, true, connected?.lastSeen ?? null);
+
+    ws.on("pong", () => {
+      ws.isAlive = true;
+    });
 
     ws.on("message", (raw) => {
       handleIncoming(userId, raw).catch(() => {
@@ -60,7 +75,8 @@ export function attachSocketServer(server) {
       });
     });
 
-    ws.on("close", async () => {
+    ws.on("close", async (code) => {
+      logger.info(`WebSocket closed: userId=${userId}, code=${code}`);
       const wasLastConnection = removeConnection(userId, ws);
       if (!wasLastConnection) return;
 
@@ -68,6 +84,21 @@ export function attachSocketServer(server) {
       await broadcastPresence(userId, false, disconnected?.lastSeen ?? null);
     });
   });
+
+  const heartbeat = setInterval(() => {
+    logger.info(`Heartbeat sweep: ${wss.clients.size} open socket(s)`);
+    for (const ws of wss.clients) {
+      if (!ws.isAlive) {
+        logger.warn(`Terminating stale socket for userId=${ws.userId}`);
+        ws.terminate();
+        continue;
+      }
+      ws.isAlive = false;
+      ws.ping();
+    }
+  }, HEARTBEAT_INTERVAL_MS);
+
+  wss.on("close", () => clearInterval(heartbeat));
 
   return wss;
 }

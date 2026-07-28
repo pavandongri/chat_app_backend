@@ -18,6 +18,12 @@ supersedes only the two lines that said there'd never be real-time push —
 the online-status rule and the "What NOT to Build" WebSockets line, both
 marked inline below.
 
+Phase 3 (Story 19) adds Firebase Cloud Messaging push notifications for a
+user with no open socket — see
+[completed/019-push-notifications.md](completed/019-push-notifications.md).
+Strictly additive alongside Phase 2's socket layer; supersedes only the
+"What NOT to Build" push-notifications line, marked inline below.
+
 ## Tech Stack
 
 - Node.js + Express.js
@@ -73,7 +79,8 @@ Route → Controller (validate + shape response) → Service (business rules)
   (Story 18); everything else in this list still holds
 - Group chats
 - Media/file messages (text only)
-- Push notifications
+- Push notifications — superseded by Phase 3 (Story 19); everything else in
+  this list still holds
 - Message edit history
 - Soft deletes
 

@@ -76,6 +76,24 @@ export async function getFriends(userId) {
   return Promise.all(friends.map(shapeFriend));
 }
 
+/**
+ * A single friend, same shape as a `getFriends` row — used to resolve a
+ * notification tap's `senderId` (message-only data, no `Friend` object) back
+ * into the object the Chat Screen route needs.
+ */
+export async function getFriendById(userId, friendId) {
+  const areFriends = await friendRequestRepository.areFriends(userId, friendId);
+  if (!areFriends) {
+    throw new AppError("You can only view friends you are connected with", HTTP_STATUS.FORBIDDEN);
+  }
+
+  const user = await userRepository.findById(friendId);
+  if (!user) {
+    throw new AppError("User not found", HTTP_STATUS.NOT_FOUND);
+  }
+  return shapeFriend(user);
+}
+
 export async function getRequests(userId) {
   const [incoming, outgoing] = await Promise.all([
     friendRequestRepository.findIncomingPending(userId),

@@ -34,6 +34,17 @@ doesn't change) the domain rules.
 | -- | ----- | ---- | ---------- |
 | 18 | Real-Time Transport (WebSockets) | [018-realtime-websockets.md](completed/018-realtime-websockets.md) | 10, 11, 12, 13, 14, 15 |
 
+## Implementation Plan — Phase 3 (Push Notifications)
+
+Phase 2 is complete. Phase 3 adds Firebase Cloud Messaging push
+notifications for a receiver with no open socket, alongside the existing
+REST + WebSocket layers — see [project-context.md](project-context.md) for
+how this changes (and doesn't change) the domain rules.
+
+| #  | Story | File | Depends On |
+| -- | ----- | ---- | ---------- |
+| 19 | Push Notifications (FCM) | [019-push-notifications.md](completed/019-push-notifications.md) | 11, 18 |
+
 ## Workflow
 
 1. Pick the next unstarted story (top to bottom, respecting dependencies).
@@ -68,3 +79,7 @@ doesn't change) the domain rules.
 ### Phase 2 (Real-Time)
 
 - [x] 18 — Real-Time Transport (WebSockets)
+
+### Phase 3 (Push Notifications)
+
+- [x] 19 — Push Notifications (FCM)

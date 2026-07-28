@@ -18,6 +18,11 @@ export const getFriends = asyncHandler(async (req, res) => {
   success(res, friends, "Friends fetched successfully");
 });
 
+export const getFriend = asyncHandler(async (req, res) => {
+  const friend = await friendsService.getFriendById(req.user.id, req.params.id);
+  success(res, friend, "Friend fetched successfully");
+});
+
 export const sendRequest = asyncHandler(async (req, res) => {
   const { receiverId } = req.body;
   if (!isNonEmptyString(receiverId)) {
