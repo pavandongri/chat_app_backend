@@ -40,8 +40,15 @@ export async function updatePassword(userId, passwordHash) {
 }
 
 export async function updateProfile(userId, fields) {
-  const [user] = await db.update(users).set(fields).where(eq(users.id, userId)).returning();
-  return user;
+  try {
+    const [user] = await db.update(users).set(fields).where(eq(users.id, userId)).returning();
+    return user;
+  } catch (err) {
+    if (err.code === "23505") {
+      throw new AppError("Username or email already in use", HTTP_STATUS.CONFLICT);
+    }
+    throw err;
+  }
 }
 
 export async function updateLastSeen(userId) {

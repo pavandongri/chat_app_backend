@@ -63,16 +63,27 @@ async function assertValidOtp(userId, purpose, otp) {
 }
 
 export async function signup({ username, name, gender, email, password }) {
-  if (await userRepository.findByEmail(email)) {
+  const existingByEmail = await userRepository.findByEmail(email);
+  if (existingByEmail?.isEmailVerified) {
     throw new AppError("Email already in use", HTTP_STATUS.CONFLICT);
   }
-  if (await userRepository.findByUsername(username)) {
+
+  const existingByUsername = await userRepository.findByUsername(username);
+  if (existingByUsername && existingByUsername.id !== existingByEmail?.id) {
     throw new AppError("Username already taken", HTTP_STATUS.CONFLICT);
   }
 
   const passwordHash = await hashValue(password);
-  const user = await userRepository.createUser({ username, name, gender, email, passwordHash });
-  logger.info(`User created: userId=${user.id}`);
+
+  let user;
+  if (existingByEmail) {
+    await assertCanIssueOtp(existingByEmail.id, OTP_PURPOSE.EMAIL_VERIFICATION);
+    user = await userRepository.updateProfile(existingByEmail.id, { username, name, gender, passwordHash });
+    logger.info(`Unverified user re-submitted signup: userId=${user.id}`);
+  } else {
+    user = await userRepository.createUser({ username, name, gender, email, passwordHash });
+    logger.info(`User created: userId=${user.id}`);
+  }
 
   await issueOtp(user, OTP_PURPOSE.EMAIL_VERIFICATION);
 
